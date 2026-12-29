@@ -10,12 +10,22 @@ Asistent musí mať prístup k vášmu počítaču, napríklad Codex alebo Claud
 Nainštaluj MCP server z https://github.com/MarekSlaninka/contiver-mcp podľa README.
 1. Over, že mám Node.js 22.18 alebo novší. Ak nie, opýtaj sa ma pred inštaláciou.
 2. Naklonuj repozitár do trvalého priečinka a spusti v ňom npm ci --ignore-scripts a npm test.
-3. Pripoj server do môjho MCP klienta pod názvom contiver v režime read. Použi absolútnu cestu k src/main.ts.
-4. API kľúč odo mňa nepýtaj do chatu, nečítaj ho ani nevypisuj. Povedz mi, kam ho mám uložiť sám.
+3. Na macOS spusti npm run setup a počkaj, kým v okne zadám API kľúč. Na inom systéme pripoj server podľa README pod názvom contiver v režime read s absolútnou cestou k src/main.ts.
+4. API kľúč odo mňa nepýtaj do chatu, nečítaj ho ani nevypisuj. Ak sa okno nedá použiť, povedz mi, kam ho mám uložiť sám.
 5. Nevytváraj ani neodosielaj žiadnu faktúru. Na záver mi povedz, ako mám klienta reštartovať.
 ```
 
 API kľúč vytvorte v Contiveri podľa časti Spustenie a uložte ho sami.
+
+### Automatické nastavenie na macOS
+
+```sh
+npm run setup
+```
+
+Príkaz otvorí okno na zadanie API kľúča, uloží ho do Kľúčenky macOS a pripojí server do Claude Code a Codexu v režime read. Kľúč sa nezapíše do konfigurácie ani do výpisu. Už existujúce nastavenie servera contiver príkaz nezmení. Potom klienta reštartujte. Kľúč neskôr zmeníte opätovným spustením príkazu. Ak priečinok s projektom presuniete, odstráňte server contiver z klienta a spustite príkaz znova.
+
+Nasledujúce postupy použite na inom systéme alebo pri ručnom nastavení.
 
 ### Claude Code
 
