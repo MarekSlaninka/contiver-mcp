@@ -4,12 +4,14 @@ Neoficiálny lokálny server pre vydané faktúry. Každý klient používa vlas
 
 ## Spustenie
 
-Potrebujete Node.js 22 alebo novší, npm a klienta podporujúceho MCP cez štandardný vstup a výstup (stdio). V rozbalenom priečinku spustite tieto príkazy.
+Potrebujete Node.js 22.18 alebo novší, npm a klienta podporujúceho MCP cez štandardný vstup a výstup (stdio). V rozbalenom priečinku spustite tieto príkazy.
 
 ```sh
 npm ci --ignore-scripts
 npm test
 ```
+
+Server je napísaný v TypeScripte. Node.js ho spúšťa priamo, bez kompilácie. Typy skontrolujete príkazom npm run typecheck.
 
 Testy nepotrebujú účet. V Contiveri otvorte **Nastavenia → API pripojenia** a pre pilot vytvorte testovacie prepojenie. Kľúč uložte do správcu tajomstiev a odovzdajte procesu v premennej CONTIVER_API_KEY. Kľúč nevkladajte do chatu, argumentov nástroja ani distribuovaného súboru. Pre každú ďalšiu firmu použite samostatnú konfiguráciu.
 
@@ -18,14 +20,14 @@ Príklad pre Codex v súbore config.toml, ak proces Codexu zdedil premennú s k�
 ```toml
 [mcp_servers.contiver]
 command = "node"
-args = ["/absolute/path/contiver-mcp/src/main.js"]
+args = ["/absolute/path/contiver-mcp/src/main.ts"]
 env_vars = ["CONTIVER_API_KEY"]
 
 [mcp_servers.contiver.env]
 CONTIVER_MODE = "read"
 ```
 
-Po reštarte klienta skontrolujte zoznam nástrojov. V režime read majú byť štyri. Pri manuálnom spustení cez node src/main.js proces čaká na správy MCP, interaktívnu výzvu nezobrazí.
+Po reštarte klienta skontrolujte zoznam nástrojov. V režime read majú byť štyri. Pri manuálnom spustení cez node src/main.ts proces čaká na správy MCP, interaktívnu výzvu nezobrazí.
 
 | CONTIVER_MODE | Kľúč | Správanie |
 |---|---|---|

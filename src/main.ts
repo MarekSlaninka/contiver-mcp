@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
-import { createServer } from './server.js'
+import { createServer } from './server.ts'
 
 try {
   const server = createServer(process.env.CONTIVER_API_KEY, process.env.CONTIVER_MODE)

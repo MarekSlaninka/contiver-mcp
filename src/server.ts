@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto'
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { McpServer, type ToolCallback } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
+
+type Mode = 'read' | 'test' | 'live'
+type Format = 'pdf' | 'xml'
+type Fetch = (url: string, options: RequestInit) => Promise<Response>
 
 const field = z.string().trim().min(1).max(500)
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/)
@@ -21,32 +26,37 @@ const invoice = z.strictObject({
   })).min(1).max(100),
   order_ref: field.optional(), contract_ref: field.optional()
 })
-const text = (value, isError = false) => ({
+type Submission = z.output<typeof invoice> & { send_now?: true }
+
+const text = (value: unknown, isError = false): CallToolResult => ({
   content: [{ type: 'text', text: JSON.stringify(value) }], isError
 })
-const fail = error => text({error}, true)
+const fail = (error: string) => text({error}, true)
 const base = 'https://app.contiver.sk/api/zona/v1'
 
-export function createServer(key, mode = 'read', request = fetch, now = Date.now) {
-  if (!/^cz_\S+$/.test(key ?? '') || !['read','test','live'].includes(mode) ||
+const isMode = (value: string): value is Mode => ['read','test','live'].includes(value)
+
+export function createServer(key: string | undefined, mode: string = 'read', request: Fetch = fetch, now: () => number = Date.now) {
+  if (!key || !/^cz_\S+$/.test(key) || !isMode(mode) ||
       (mode !== 'read' && key.startsWith('cz_test_') !== (mode === 'test'))) {
     throw new Error('Invalid configuration')
   }
   const server = new McpServer({ name:'contiver-mcp', version:'0.1.0' })
-  const pending = new Map()
-  const register = (name, description, inputSchema, fn, write=false, local=false) =>
+  const pending = new Map<string, { body: Submission, expires: number }>()
+  const register = <Shape extends z.ZodRawShape>(name: string, description: string, inputSchema: Shape,
+    fn: ToolCallback<Shape>, write=false, local=false) =>
     server.registerTool(name, { description, inputSchema,
       annotations:{readOnlyHint:!write, destructiveHint:write, openWorldHint:!local}
     }, fn)
 
-  async function api(path, body, format) {
+  const api = async (path: string, body?: Submission, format?: Format): Promise<CallToolResult> => {
     try {
       const response = await request(base + path, {
         method: body ? 'POST' : 'GET', redirect:'error', signal:AbortSignal.timeout(20000),
         headers:{Authorization:'Bearer '+key, ...(body && {'Content-Type':'application/json'})},
         body: body && JSON.stringify(body)
       })
-      const data = await response.bytes()
+      const data = new Uint8Array(await response.arrayBuffer())
       if (data.length > 5*1024*1024) return fail('Response exceeds 5 MiB. Check the client zone.')
       if (format && response.ok) {
         const mimeType = format === 'pdf' ? 'application/pdf' : 'application/xml'
@@ -67,7 +77,7 @@ export function createServer(key, mode = 'read', request = fetch, now = Date.now
 
   register('list_invoices','One page of changed issued documents for this connection. Use ISO timestamp and returned cursor.',
     {zmenene_od:z.iso.datetime({offset:true}), kurzor:field.optional()},
-    async args => api('/faktury?'+new URLSearchParams(args)))
+    async args => api('/faktury?'+new URLSearchParams(args as Record<string, string>)))
   register('get_invoice','Status and delivery information by Contiver ID.',{id},
     async args => api('/faktury/'+args.id))
   register('download_invoice','Return issued PDF or XML as an embedded resource to the MCP client.',
@@ -77,10 +87,10 @@ export function createServer(key, mode = 'read', request = fetch, now = Date.now
       const b = doc.buyer
       if (b.country==='SK' && b.ico && !/^\d{10}$/.test(b.dic ?? '')) return fail('SK company requires 10-digit DIČ')
       if (doc.lines.some(l => (l.vat_rate===0) !== Boolean(l.vat_category))) return fail('Set vat_category only for zero VAT')
-      const body = send_now ? {...doc,send_now:true} : doc
+      const body: Submission = send_now ? {...doc,send_now:true} : doc
       const token = mode==='read' ? undefined : randomUUID()
       if (token) {
-        if (pending.size >= 32) pending.delete(pending.keys().next().value)
+        if (pending.size >= 32) pending.delete(pending.keys().next().value!)
         pending.set(token,{body,expires:now()+300000})
       }
       return text({mode,body,token,warning:'Submission may issue and deliver even without send_now. Check connection settings.'})
