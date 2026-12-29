@@ -2,6 +2,54 @@
 
 Neoficiálny lokálny server pre vydané faktúry. Každý klient používa vlastný proces a jeden kľúč pre jednu firmu. Server neotvára sieťový port a neukladá faktúry na disk. MCP klient a jeho poskytovateľ AI môžu spracovať obsah výsledkov vrátane súborov.
 
+## Inštalácia cez AI asistenta
+
+Asistent musí mať prístup k vášmu počítaču, napríklad Codex alebo Claude Code. Samotný ChatGPT alebo Claude v prehliadači či na telefóne tento lokálny server nenainštaluje. Vložte asistentovi toto zadanie:
+
+```text
+Nainštaluj MCP server z https://github.com/MarekSlaninka/contiver-mcp podľa README.
+1. Over, že mám Node.js 22.18 alebo novší. Ak nie, opýtaj sa ma pred inštaláciou.
+2. Naklonuj repozitár do trvalého priečinka a spusti v ňom npm ci --ignore-scripts a npm test.
+3. Pripoj server do môjho MCP klienta pod názvom contiver v režime read. Použi absolútnu cestu k src/main.ts.
+4. API kľúč odo mňa nepýtaj do chatu, nečítaj ho ani nevypisuj. Povedz mi, kam ho mám uložiť sám.
+5. Nevytváraj ani neodosielaj žiadnu faktúru. Na záver mi povedz, ako mám klienta reštartovať.
+```
+
+API kľúč vytvorte v Contiveri podľa časti Spustenie a uložte ho sami.
+
+### Claude Code
+
+Spustite príkaz s vlastnou absolútnou cestou. Jednoduché úvodzovky zachovajte. Do konfigurácie sa tak uloží iba odkaz na premennú CONTIVER_API_KEY, nie samotný kľúč. Premenná musí byť dostupná v prostredí, z ktorého Claude Code spúšťate. Pripojenie overíte príkazom claude mcp list.
+
+```sh
+claude mcp add contiver --scope user --env CONTIVER_MODE=read --env 'CONTIVER_API_KEY=${CONTIVER_API_KEY}' -- node /absolute/path/contiver-mcp/src/main.ts
+```
+
+### Codex
+
+Použite príklad pre config.toml v časti Spustenie.
+
+### Claude Desktop
+
+V nastaveniach otvorte časť Developer a úpravu konfigurácie. Do súboru claude_desktop_config.json doplňte server contiver. Ostatné servery v súbore ponechajte.
+
+```json
+{
+  "mcpServers": {
+    "contiver": {
+      "command": "node",
+      "args": ["/absolute/path/contiver-mcp/src/main.ts"],
+      "env": {
+        "CONTIVER_MODE": "read",
+        "CONTIVER_API_KEY": "SEM_VLOZTE_KLUC"
+      }
+    }
+  }
+}
+```
+
+Kľúč je v tomto súbore uložený ako čitateľný text. Doplňte ho ručne, súbor nezdieľajte a nedávajte ho čítať asistentovi. Ak aplikácia nenájde Node.js, uveďte úplnú cestu k programu node. Potom Claude Desktop úplne ukončite a znova otvorte.
+
 ## Spustenie
 
 Potrebujete Node.js 22.18 alebo novší, npm a klienta podporujúceho MCP cez štandardný vstup a výstup (stdio). V rozbalenom priečinku spustite tieto príkazy.
