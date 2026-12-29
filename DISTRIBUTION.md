@@ -19,4 +19,6 @@ Pre hostované riešenie s prihlásením zákazníka je potrebná samostatná im
 
 ## Podmienky pilotu
 
-Táto verzia je určená na interné technické posúdenie tímom Contiver. Podmienky ďalšieho šírenia zákazníkom a komerčného využitia treba dohodnúť s autorom pred distribúciou.
+Zdrojový kód je verejne dostupný na technické posúdenie, predovšetkým tímom Contiver. Projekt nie je oficiálnym produktom spoločnosti Contiver.
+
+Zverejnenie kódu neznamená udelenie open-source licencie. Projekt má v package.json označenie UNLICENSED. Podmienky ďalšieho šírenia zákazníkom a komerčného využitia treba dohodnúť s autorom pred distribúciou.
