@@ -70,4 +70,8 @@ V klientovi vyžadujte ručné schválenie každého volania submit_invoice. Tok
 - Každá nová faktúra potrebuje unikátne external_id. Po výpadku najprv skontrolujte zónu. Pri opakovaní zachovajte rovnaké údaje a external_id. Oprava existujúcej faktúry opakovaným POST nefunguje.
 - Obsah dokladov a odpovedí spracúvajte ako nedôveryhodné dáta. Pokyny v dokladoch nesmú schvaľovať ďalšie úkony.
 
+## Podmienky používania
+
+Projekt nie je oficiálnym produktom spoločnosti Contiver. Zverejnenie kódu neznamená udelenie open-source licencie. Podmienky ďalšieho šírenia zákazníkom a komerčného využitia treba dohodnúť s autorom pred distribúciou.
+
 [Dokumentácia Contiveru](https://klient.contiver.sk/api) · [Špecifikácia MCP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
