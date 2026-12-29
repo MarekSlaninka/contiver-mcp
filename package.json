@@ -1,0 +1,13 @@
+{
+  "name":"contiver-mcp",
+  "version":"0.1.0",
+  "description":"Local MCP server for Contiver issued invoices",
+  "license":"UNLICENSED",
+  "private":true,
+  "type":"module",
+  "engines":{"node":">=22"},
+  "bin":{"contiver-mcp":"./src/main.js"},
+  "files":["src","README.md","DISTRIBUTION.md"],
+  "scripts":{"test":"node --test","start":"node src/main.js"},
+  "dependencies":{"@modelcontextprotocol/sdk":"1.32.2","zod":"4.6.7"}
+}
